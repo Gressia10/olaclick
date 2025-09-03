@@ -1,0 +1,529 @@
+{
+  "info": {
+    "name": "Restaurant Orders API",
+    "description": "Colección completa de endpoints para la API de gestión de órdenes de restaurante",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Orders",
+      "description": "Endpoints para gestión de órdenes",
+      "item": [
+        {
+          "name": "1. Listar todas las órdenes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Obtiene todas las órdenes activas (excluyendo las entregadas). El resultado está cacheado en Redis por 30 segundos."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"clientName\": \"Ana López\",\n    \"status\": \"initiated\",\n    \"totalAmount\": 110,\n    \"createdAt\": \"2025-02-09T18:00:00.000Z\",\n    \"updatedAt\": \"2025-02-09T18:00:00.000Z\",\n    \"items\": [\n      {\n        \"id\": 1,\n        \"description\": \"Ceviche\",\n        \"quantity\": 2,\n        \"unitPrice\": 50,\n        \"totalPrice\": 100\n      },\n      {\n        \"id\": 2,\n        \"description\": \"Chicha morada\",\n        \"quantity\": 1,\n        \"unitPrice\": 10,\n        \"totalPrice\": 10\n      }\n    ]\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "2. Crear nueva orden",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Ana López\",\n  \"items\": [\n    {\n      \"description\": \"Ceviche\",\n      \"quantity\": 2,\n      \"unitPrice\": 50\n    },\n    {\n      \"description\": \"Chicha morada\",\n      \"quantity\": 1,\n      \"unitPrice\": 10\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Crea una nueva orden en estado 'initiated'. Invalida el cache de Redis."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"clientName\": \"Ana López\",\n  \"items\": [\n    {\n      \"description\": \"Ceviche\",\n      \"quantity\": 2,\n      \"unitPrice\": 50\n    },\n    {\n      \"description\": \"Chicha morada\",\n      \"quantity\": 1,\n      \"unitPrice\": 10\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"clientName\": \"Ana López\",\n  \"status\": \"initiated\",\n  \"totalAmount\": 110,\n  \"createdAt\": \"2025-02-09T18:00:00.000Z\",\n  \"updatedAt\": \"2025-02-09T18:00:00.000Z\",\n  \"items\": [\n    {\n      \"id\": 1,\n      \"description\": \"Ceviche\",\n      \"quantity\": 2,\n      \"unitPrice\": 50,\n      \"totalPrice\": 100\n    },\n    {\n      \"id\": 2,\n      \"description\": \"Chicha morada\",\n      \"quantity\": 1,\n      \"unitPrice\": 10,\n      \"totalPrice\": 10\n    }\n  ]\n}"
+            },
+            {
+              "name": "Validation Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"clientName\": \"\",\n  \"items\": []\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/orders",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"timestamp\": \"2025-02-09T18:00:00.000Z\",\n  \"path\": \"/orders\",\n  \"method\": \"POST\",\n  \"message\": [\n    \"clientName should not be empty\",\n    \"items must contain at least 1 elements\"\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. Obtener orden por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "1"]
+            },
+            "description": "Obtiene los detalles completos de una orden específica incluyendo todos sus items."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"clientName\": \"Ana López\",\n  \"status\": \"initiated\",\n  \"totalAmount\": 110,\n  \"createdAt\": \"2025-02-09T18:00:00.000Z\",\n  \"updatedAt\": \"2025-02-09T18:00:00.000Z\",\n  \"items\": [\n    {\n      \"id\": 1,\n      \"description\": \"Ceviche\",\n      \"quantity\": 2,\n      \"unitPrice\": 50,\n      \"totalPrice\": 100\n    },\n    {\n      \"id\": 2,\n      \"description\": \"Chicha morada\",\n      \"quantity\": 1,\n      \"unitPrice\": 10,\n      \"totalPrice\": 10\n    }\n  ]\n}"
+            },
+            {
+              "name": "Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/999",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "999"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 404,\n  \"timestamp\": \"2025-02-09T18:00:00.000Z\",\n  \"path\": \"/orders/999\",\n  \"method\": \"GET\",\n  \"message\": \"Order with ID 999 not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "4. Avanzar estado de orden (initiated → sent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/1/advance",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "1", "advance"]
+            },
+            "description": "Avanza el estado de la orden de 'initiated' a 'sent'. Invalida el cache de Redis."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/1/advance",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "1", "advance"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"clientName\": \"Ana López\",\n  \"status\": \"sent\",\n  \"totalAmount\": 110,\n  \"createdAt\": \"2025-02-09T18:00:00.000Z\",\n  \"updatedAt\": \"2025-02-09T18:01:00.000Z\",\n  \"items\": [\n    {\n      \"id\": 1,\n      \"description\": \"Ceviche\",\n      \"quantity\": 2,\n      \"unitPrice\": 50,\n      \"totalPrice\": 100\n    },\n    {\n      \"id\": 2,\n      \"description\": \"Chicha morada\",\n      \"quantity\": 1,\n      \"unitPrice\": 10,\n      \"totalPrice\": 10\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "5. Avanzar estado de orden (sent → delivered)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/1/advance",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "1", "advance"]
+            },
+            "description": "Avanza el estado de la orden de 'sent' a 'delivered' y la elimina de la base de datos y cache."
+          },
+          "response": [
+            {
+              "name": "Success Response (Order Deleted)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/1/advance",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "1", "advance"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"clientName\": \"Ana López\",\n  \"status\": \"sent\",\n  \"totalAmount\": 110,\n  \"createdAt\": \"2025-02-09T18:00:00.000Z\",\n  \"updatedAt\": \"2025-02-09T18:01:00.000Z\",\n  \"items\": [\n    {\n      \"id\": 1,\n      \"description\": \"Ceviche\",\n      \"quantity\": 2,\n      \"unitPrice\": 50,\n      \"totalPrice\": 100\n    },\n    {\n      \"id\": 2,\n      \"description\": \"Chicha morada\",\n      \"quantity\": 1,\n      \"unitPrice\": 10,\n      \"totalPrice\": 10\n    }\n  ]\n}"
+            },
+            {
+              "name": "Bad Request - Invalid Status",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/orders/1/advance",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["orders", "1", "advance"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"timestamp\": \"2025-02-09T18:00:00.000Z\",\n  \"path\": \"/orders/1/advance\",\n  \"method\": \"POST\",\n  \"message\": \"Cannot advance order status from delivered. Order is already delivered or in invalid state.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ejemplos de Flujo Completo",
+      "description": "Ejemplos que muestran el flujo completo de una orden",
+      "item": [
+        {
+          "name": "Flujo 1: Orden completa (Ceviche + Chicha)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"María González\",\n  \"items\": [\n    {\n      \"description\": \"Ceviche de pescado\",\n      \"quantity\": 1,\n      \"unitPrice\": 45\n    },\n    {\n      \"description\": \"Chicha morada\",\n      \"quantity\": 2,\n      \"unitPrice\": 8\n    },\n    {\n      \"description\": \"Arroz con pollo\",\n      \"quantity\": 1,\n      \"unitPrice\": 35\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Ejemplo de orden completa con múltiples items"
+          }
+        },
+        {
+          "name": "Flujo 2: Orden simple (Solo bebida)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Carlos Ruiz\",\n  \"items\": [\n    {\n      \"description\": \"Inca Kola\",\n      \"quantity\": 1,\n      \"unitPrice\": 5\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Ejemplo de orden simple con un solo item"
+          }
+        },
+        {
+          "name": "Flujo 3: Orden familiar (Múltiples cantidades)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Familia Pérez\",\n  \"items\": [\n    {\n      \"description\": \"Lomo saltado\",\n      \"quantity\": 3,\n      \"unitPrice\": 42\n    },\n    {\n      \"description\": \"Causa limeña\",\n      \"quantity\": 2,\n      \"unitPrice\": 28\n    },\n    {\n      \"description\": \"Jarra de chicha morada\",\n      \"quantity\": 1,\n      \"unitPrice\": 25\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Ejemplo de orden familiar con múltiples cantidades"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Casos de Error",
+      "description": "Ejemplos de requests que generan errores para testing",
+      "item": [
+        {
+          "name": "Error: Cliente vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"\",\n  \"items\": [\n    {\n      \"description\": \"Ceviche\",\n      \"quantity\": 1,\n      \"unitPrice\": 50\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Error de validación: nombre de cliente vacío"
+          }
+        },
+        {
+          "name": "Error: Items vacíos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Juan Pérez\",\n  \"items\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Error de validación: array de items vacío"
+          }
+        },
+        {
+          "name": "Error: Cantidad negativa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Juan Pérez\",\n  \"items\": [\n    {\n      \"description\": \"Ceviche\",\n      \"quantity\": -1,\n      \"unitPrice\": 50\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Error de validación: cantidad negativa"
+          }
+        },
+        {
+          "name": "Error: Precio negativo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientName\": \"Juan Pérez\",\n  \"items\": [\n    {\n      \"description\": \"Ceviche\",\n      \"quantity\": 1,\n      \"unitPrice\": -10\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            },
+            "description": "Error de validación: precio negativo"
+          }
+        },
+        {
+          "name": "Error: Orden inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "99999"]
+            },
+            "description": "Error 404: orden que no existe"
+          }
+        }
+      ]
+    }
+  ]
+}
+
