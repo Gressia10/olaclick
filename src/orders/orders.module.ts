@@ -4,6 +4,7 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
 import { OrdersCleanupService } from './orders-cleanup.service';
+import { OrderShardingService } from './services/order-sharding.service';
 import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 
@@ -13,7 +14,11 @@ import { OrderItem } from './entities/order-item.entity';
     CacheModule.register(),
   ],
   controllers: [OrdersController],
-  providers: [OrdersService, OrdersCleanupService],
+  providers: [
+    OrdersService, 
+    OrdersCleanupService,
+    OrderShardingService,
+  ],
   exports: [OrdersService],
 })
 export class OrdersModule {}

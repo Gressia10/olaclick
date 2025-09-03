@@ -7,6 +7,7 @@ import { Order, OrderStatus } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrderResponseDto } from './dto/order-response.dto';
+import { OrderShardingService } from './services/order-sharding.service';
 
 @Injectable()
 export class OrdersService {
@@ -19,6 +20,7 @@ export class OrdersService {
     @InjectModel(OrderItem)
     private orderItemModel: typeof OrderItem,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    private orderSharding: OrderShardingService,
   ) {}
 
   async findAll(): Promise<OrderResponseDto[]> {
@@ -28,17 +30,8 @@ export class OrdersService {
       return cachedOrders;
     }
 
-    // Fetch desde la database
-    const orders = await this.orderModel.findAll({
-      where: {
-        status: {
-          [Op.ne]: OrderStatus.DELIVERED,
-        },
-      },
-      include: [OrderItem],
-      order: [['createdAt', 'DESC']],
-    });
-
+    // Fetch desde la database usando sharding
+    const orders = await this.orderSharding.findAllActiveOrders();
     const ordersResponse = orders.map(order => this.mapToResponseDto(order));
 
     // Guarda en la cache el resultado
@@ -48,9 +41,7 @@ export class OrdersService {
   }
 
   async findOne(id: number): Promise<OrderResponseDto> {
-    const order = await this.orderModel.findByPk(id, {
-      include: [OrderItem],
-    });
+    const order = await this.orderSharding.findOrderById(id);
 
     if (!order) {
       throw new NotFoundException(`Order with ID ${id} not found`);

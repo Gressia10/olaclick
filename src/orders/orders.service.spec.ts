@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/sequelize';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { OrdersService } from './orders.service';
+import { OrderShardingService } from './services/order-sharding.service';
 import { Order, OrderStatus } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { CreateOrderDto } from './dto/create-order.dto';
@@ -11,6 +12,7 @@ describe('OrdersService', () => {
   let orderModel: any;
   let orderItemModel: any;
   let cacheManager: any;
+  let orderSharding: any;
 
   const mockOrder = {
     id: 1,
@@ -69,6 +71,11 @@ describe('OrdersService', () => {
       del: jest.fn(),
     };
 
+    const mockOrderSharding = {
+      findAllActiveOrders: jest.fn(),
+      findOrderById: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OrdersService,
@@ -84,6 +91,10 @@ describe('OrdersService', () => {
           provide: CACHE_MANAGER,
           useValue: mockCacheManager,
         },
+        {
+          provide: OrderShardingService,
+          useValue: mockOrderSharding,
+        },
       ],
     }).compile();
 
@@ -91,6 +102,7 @@ describe('OrdersService', () => {
     orderModel = module.get(getModelToken(Order));
     orderItemModel = module.get(getModelToken(OrderItem));
     cacheManager = module.get(CACHE_MANAGER);
+    orderSharding = module.get(OrderShardingService);
   });
 
   it('should be defined', () => {
@@ -111,12 +123,12 @@ describe('OrdersService', () => {
 
     it('should fetch from database and cache if not in cache', async () => {
       cacheManager.get.mockResolvedValue(null);
-      orderModel.findAll.mockResolvedValue([mockOrder]);
+      orderSharding.findAllActiveOrders.mockResolvedValue([mockOrder]);
 
       const result = await service.findAll();
 
       expect(cacheManager.get).toHaveBeenCalledWith('orders:all');
-      expect(orderModel.findAll).toHaveBeenCalled();
+      expect(orderSharding.findAllActiveOrders).toHaveBeenCalled();
       expect(cacheManager.set).toHaveBeenCalledWith('orders:all', result, 30000);
       expect(result).toHaveLength(1);
     });
@@ -124,19 +136,17 @@ describe('OrdersService', () => {
 
   describe('findOne', () => {
     it('should return order if found', async () => {
-      orderModel.findByPk.mockResolvedValue(mockOrder);
+      orderSharding.findOrderById.mockResolvedValue(mockOrder);
 
       const result = await service.findOne(1);
 
-      expect(orderModel.findByPk).toHaveBeenCalledWith(1, {
-        include: [OrderItem],
-      });
+      expect(orderSharding.findOrderById).toHaveBeenCalledWith(1);
       expect(result.id).toBe(1);
       expect(result.clientName).toBe('Ana López');
     });
 
     it('should throw NotFoundException if order not found', async () => {
-      orderModel.findByPk.mockResolvedValue(null);
+      orderSharding.findOrderById.mockResolvedValue(null);
 
       await expect(service.findOne(999)).rejects.toThrow('Order with ID 999 not found');
     });

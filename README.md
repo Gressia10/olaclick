@@ -75,6 +75,13 @@ DB_PORT=5432
 DB_USERNAME=postgres
 DB_PASSWORD=password
 DB_NAME=olaclick
+DB_SSL=false
+
+# Database Connection Pooling (Optimizaciones para alta concurrencia)
+DB_POOL_MAX=20
+DB_POOL_MIN=5
+DB_POOL_ACQUIRE=30000
+DB_POOL_IDLE=10000
 
 # Redis Configuration
 REDIS_HOST=localhost
@@ -124,3 +131,135 @@ NODE_ENV=development
 initiated → sent → delivered (deleted)
 
 
+
+**1. ¿Cómo desacoplarías la lógica de negocio del framework NestJS?**
+El proyecto tiene un acoplamiento moderado con NestJS. La lógica de negocio está principalmente en OrdersService, pero está mezclada con dependencias del framework.
+
+Estrategias de desacoplamiento:
+- Arquitectura Hexagonal (Ports & Adapters)
+La lógica de negocio está en el centro, rodeada por "adaptadores" que se conectan al mundo exterior.
+Ventajas:
+Lógica de negocio pura: No depende de frameworks
+Testeable: Puedes probar la lógica sin base de datos
+Flexible: Cambias implementaciones sin afectar el core
+
+```bash
+// DOMAIN LAYER - Puro, sin dependencias externas
+export class Order {
+  constructor(
+    public id: number,
+    public clientName: string,
+    public status: OrderStatus,
+    public totalAmount: number,
+    public items: OrderItem[]
+  ) {}
+
+  // Lógica de negocio pura
+  canAdvanceStatus(): boolean {
+    return this.status !== OrderStatus.DELIVERED;
+  }
+
+  advanceStatus(): void {
+    if (!this.canAdvanceStatus()) {
+      throw new Error('Cannot advance status');
+    }
+    
+    const progression = {
+      [OrderStatus.INITIATED]: OrderStatus.SENT,
+      [OrderStatus.SENT]: OrderStatus.DELIVERED,
+    };
+    
+    this.status = progression[this.status];
+  }
+}
+
+// PORTS (Interfaces) - Contratos que define el dominio
+export interface OrderRepository {
+  save(order: Order): Promise<Order>;
+  findById(id: number): Promise<Order | null>;
+  findAll(): Promise<Order[]>;
+}
+
+export interface OrderDomainService {
+  createOrder(clientName: string, items: OrderItem[]): Promise<Order>;
+  calculateTotal(items: OrderItem[]): number;
+}
+
+// APPLICATION LAYER - Casos de uso
+export class CreateOrderUseCase {
+  constructor(
+    private orderRepository: OrderRepository,
+    private orderDomainService: OrderDomainService
+  ) {}
+
+  async execute(dto: CreateOrderDto): Promise<OrderResponseDto> {
+    // 1. Validar datos de entrada
+    this.validateInput(dto);
+    
+    // 2. Usar lógica de dominio
+    const totalAmount = this.orderDomainService.calculateTotal(dto.items);
+    
+    // 3. Crear orden usando lógica de dominio
+    const order = await this.orderDomainService.createOrder(
+      dto.clientName, 
+      dto.items
+    );
+    
+    // 4. Persistir
+    const savedOrder = await this.orderRepository.save(order);
+    
+    // 5. Retornar respuesta
+    return this.mapToResponseDto(savedOrder);
+  }
+}
+
+// INFRASTRUCTURE LAYER - Implementaciones concretas
+@Injectable()
+export class SequelizeOrderRepository implements OrderRepository {
+  constructor(@InjectModel(Order) private orderModel: typeof Order) {}
+  
+  async save(order: Order): Promise<Order> {
+    return this.orderModel.create(order);
+  }
+  // ... otros métodos
+}
+```
+
+
+**2. ¿Cómo escalarías esta API para soportar miles de órdenes concurrentes?**
+Actualmente se tiene 
+Particionamiento de Datos y conexiones a BD optimizadas por pool de datos 
+``Limitaciones actuales:``
+- Cache con TTL fijo de 30 segundos
+- Transacciones síncronas en base de datos
+- Sin particionamiento de datos
+
+``Estrategias de escalabilidad:``
+
+A. Escalabilidad Horizontal (Cambios en el docker-compose para replicas)
+   ```bash 
+   app:
+      deploy:
+         replicas: 5
+   ```
+
+B. Cache Inteligente y Estratificado (Alternar entre chache local y de redis)
+
+C. Procesamiento Asíncrono (En caso de querer procesar una orden a la vez se puede implementar un queue)
+
+
+**3. ¿Qué ventajas ofrece Redis en este caso y qué alternativas considerarías?**
+Redis es la opción más adecuada porque:
+Simplicidad: Fácil de configurar y mantener
+Rendimiento: Excelente para el caso de uso (cache de consultas)
+Escalabilidad: Soporte nativo para clustering
+Ecosistema: Integración perfecta con NestJS
+Persistencia: Datos no se pierden al reiniciar
+
+Alternativas
+- Cache de Aplicación (Node-cache)
+```bash
+// Para casos simples, sin necesidad de compartir entre instancias
+import NodeCache from 'node-cache';
+const cache = new NodeCache({ stdTTL: 30 });
+```

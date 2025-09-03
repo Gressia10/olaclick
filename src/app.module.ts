@@ -30,6 +30,31 @@ import { OrderItem } from './orders/entities/order-item.entity';
         autoLoadModels: true,
         synchronize: configService.get('NODE_ENV') === 'development',
         logging: configService.get('NODE_ENV') === 'development',
+        
+        // Optimizaciones de Connection Pooling para alta concurrencia
+        pool: {
+          max: configService.get('DB_POOL_MAX', 20), // Máximo 20 conexiones
+          min: configService.get('DB_POOL_MIN', 5),  // Mínimo 5 conexiones
+          acquire: configService.get('DB_POOL_ACQUIRE', 30000), // 30 segundos para obtener conexión
+          idle: configService.get('DB_POOL_IDLE', 10000), // 10 segundos antes de cerrar conexión inactiva
+        },
+        
+        // Configuraciones adicionales para rendimiento
+        define: {
+          timestamps: true,
+          underscored: false,
+          freezeTableName: true,
+        },
+        
+        // Configuración de dialecto específica para PostgreSQL
+        dialectOptions: {
+          ssl: configService.get('DB_SSL', false) ? {
+            require: true,
+            rejectUnauthorized: false
+          } : false,
+          // Optimizaciones específicas de PostgreSQL
+          application_name: 'olaclick-api',
+        },
       }),
       inject: [ConfigService],
     }),
