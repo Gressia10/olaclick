@@ -1,3 +1,5 @@
+Configurar el .env hay un archivo de ejemplo y mas abajo estan las variables de ejemplo
+
 ### Usando Docker
 
 1. **Clonar y configurar**:
